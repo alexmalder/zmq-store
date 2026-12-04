@@ -1,5 +1,5 @@
 # Build stage
-FROM golang:1.26.10 AS builder
+FROM git.homeserver.local/devopsfaith/golang:1.26.10 AS builder
 
 WORKDIR /src
 
