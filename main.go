@@ -34,13 +34,13 @@ func ExampleUnmarshal(b []byte) (Item, error) {
 	return item, err
 }
 
-func hwclient(item Item) error {
+func hwclient(host string, item Item) error {
 	ctx := context.Background()
 	socket := zmq.NewReq(ctx, zmq.WithDialerRetry(time.Second))
 	defer socket.Close()
 
 	fmt.Printf("Connecting to hello world server...")
-	if err := socket.Dial("tcp://localhost:5555"); err != nil {
+	if err := socket.Dial(fmt.Sprintf("tcp://%v:5555", host)); err != nil {
 		return fmt.Errorf("dialing: %w", err)
 	}
 
@@ -70,7 +70,7 @@ func hwserver() error {
 	// Socket to talk to clients
 	socket := zmq.NewRep(ctx)
 	defer socket.Close()
-	if err := socket.Listen(fmt.Sprintf("tcp://*:%d", port)); err != nil {
+	if err := socket.Listen(fmt.Sprintf("tcp://0.0.0.0:%d", port)); err != nil {
 		return fmt.Errorf("listening: %w", err)
 	}
 
@@ -100,7 +100,8 @@ func hwserver() error {
 func main() {
 	var args struct {
 		Mode    string `arg:"required"`
-		Message string
+		Host    string // for client only
+		Message string // for client only
 	}
 
 	arg.MustParse(&args)
@@ -114,7 +115,7 @@ func main() {
 	if "client" == args.Mode {
 		item := Item{Foo: args.Message}
 
-		if err := hwclient(item); err != nil {
+		if err := hwclient(args.Host, item); err != nil {
 			log.Fatalf("hwclient: %v", err)
 		}
 	}
