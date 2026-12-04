@@ -1,0 +1,18 @@
+---
+stages:
+  - build
+
+build:
+  image: $DOCKER_REGISTRY/docker-custom:29-cli
+  stage: build
+  variables:
+    IMAGE: zmq-store/zmq-store
+    TAG: 0.1
+  script:
+    - docker login -u ${DOCKER_REGISTRY_USER} -p ${DOCKER_REGISTRY_PASSWORD} ${DOCKER_REGISTRY}
+    - docker build . -t ${DOCKER_REGISTRY}/${IMAGE}:${TAG}.${CI_PIPELINE_IID}
+    - docker push ${DOCKER_REGISTRY}/${IMAGE}:${TAG}.${CI_PIPELINE_IID}
+  tags:
+    - nixos-vm
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
